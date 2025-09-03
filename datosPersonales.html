@@ -1,0 +1,231 @@
+<template>
+    <lightning-card icon-name="standard:forecasts" variant="base">
+        <div slot="title">
+            Buscar en SMART
+        </div>
+        <div class="container">
+            <!-- Controles de búsqueda -->
+            <lightning-layout multiple-rows>
+                <lightning-layout-item size="4" padding="around-small">
+                    <lightning-input label="DNI del alumno" type="text" value={dni} onchange={changeDNI}></lightning-input>
+                </lightning-layout-item>
+                <lightning-layout-item size="4" padding="around-small">
+                    <lightning-combobox label="Unidad de Negocio" value={idUnidadNegocio} placeholder="Selecciona Unidad de Negocio" options={unidadNegocioOptions} onchange={handleUnidadNegocioChange}></lightning-combobox>
+                </lightning-layout-item>
+                <lightning-layout-item size="4" padding="around-small">
+                    <lightning-combobox label="Institución" value={institucion} placeholder="Selecciona Institución" options={institucionOptions} onchange={handleInstitucionChange}></lightning-combobox>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <!-- Botón de Examinar -->
+            <lightning-layout>
+                <lightning-layout-item size="12" padding="around-small">
+                    <lightning-button variant="brand" label="Examinar" onclick={getDatos} stretch="true"></lightning-button>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <!-- Botones de acciones -->
+            <template if:true={datosVisible}>
+                <div class="slds-p-around_small slds-m-bottom_none">
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <lightning-layout-item size="2" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Notas" variant="brand" onclick={getNotas} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="2" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Trámites" variant="brand" onclick={getTramites} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="2" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Pagos" variant="brand" onclick={getPagos} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="2" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Horarios" variant="brand" onclick={getHorarios} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="2" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Docs" variant="brand" onclick={getDocuments} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="2" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Registro" variant="brand" onclick={getRegistration} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        </br>
+                        </br>
+                        <lightning-layout-item size="4" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Det.Matricula" variant="brand" onclick={getDetalleMatricula} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="4" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Asistencia" variant="brand" onclick={getAsistencias} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="4" class="slds-p-horizontal_x-small">
+                            <lightning-button label="Sit. Académica" variant="brand" onclick={getSituacionAcademica} stretch="true"></lightning-button>
+                        </lightning-layout-item>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+
+    <!-- Mostrar datos del alumno si están visibles -->
+    <template if:true={datosVisible}>
+        <div class="slds-box" style="background-color: white; padding: 1rem; margin-top: -15px;">
+            <div class="slds-grid slds-gutters slds-p-top_x-small">
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Id Actor:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.idActor}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Código:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.codigo}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Segunda Fila: Nombre Completo y Número de Identidad -->
+            <div class="slds-grid slds-gutters slds-p-top_x-small">
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Nombre Completo:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.nombreCompleto}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Número de Identidad:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.numeroIdentidad}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tercera Fila: Paterno y Materno -->
+            <div class="slds-grid slds-gutters slds-p-top_x-small">
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Paterno:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.paterno}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Materno:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.materno}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cuarta Fila: Nombres y Correo Personal -->
+            <div class="slds-grid slds-gutters slds-p-top_x-small">
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Nombres:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.nombres}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Correo Personal:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.correoPersonal}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quinta Fila: Correo Institucional y Teléfono -->
+            <div class="slds-grid slds-gutters slds-p-top_x-small">
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Correo Institucional:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.correoInstitucional}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Teléfono:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.telefono}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sexta Fila: Fecha de Nacimiento y Edad -->
+            <div class="slds-grid slds-gutters slds-p-top_x-small">
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Fecha de Nacimiento:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.fechaNacimiento}</div>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-form-element slds-form-element_readonly">
+                    <span class="slds-form-element__label">Edad:</span>
+                    <div class="slds-form-element__control">
+                        <div class="slds-form-element__static">{alumno.edad}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Componentes Secundarios -->
+    <template if:true={notasVisible}>
+        <c-notas notas={notas} onhideme={closeChildren}></c-notas>
+    </template>
+
+    <template if:true={asistenciasVisible}>
+        <c-asistencias dni={dni} institucion={institucion} id-unidad-negocio={idUnidadNegocio} onhideme={closeChildren}></c-asistencias>
+    </template>
+    
+
+    <template if:true={pagosVisible}>
+        <c-pagos pagos={pagos} onhideme={closeChildren}></c-pagos>
+    </template>
+
+    <template if:true={horariosVisible}>
+        <c-horarios horarios={horarios} onhideme={closeChildren}></c-horarios>
+    </template>
+
+    <template if:true={documentosVisible}>
+        <c-documentos dni={dni} id-unidad-negocio={idUnidadNegocio} onhideme={closeChildren}></c-documentos>
+    </template>
+
+    <template if:true={registroVisible}>
+        <c-matricula registro={registro} onhideme={closeChildren}></c-matricula>
+    </template>
+
+    <template if:true={spinnerVisible}>
+        <c-reusable-spinner></c-reusable-spinner>
+    </template>
+
+    <template if:true={detalleMatriculaVisible}>
+        <c-detallematricula
+            dni={dni}
+            institucion={institucion}
+            id-unidad-negocio={idUnidadNegocio}
+            registro={detalleMatricula}
+            onhideme={closeDetalleMatricula}
+        ></c-detallematricula>
+    </template>
+
+    <template if:true={tramitesVisible}>
+        <c-tramites 
+        dni={dni}
+        idunidadnegocio={idUnidadNegocio}
+        institucion={institucion}
+        onhideme={closeChildren}>
+        </c-tramites>
+    </template>
+    
+    <template if:true={situacionAcademicaVisible}>
+        <c-academica
+            situacion-academica-data={situacionAcademica}
+            onhideme={handleHideSituacionAcademica}
+        ></c-academica>
+    </template>
+    
+
+
+
+
+
+    <!-- Spinner de Carga -->
+    <template if:true={spinnerVisible}>
+        <c-reusable-spinner></c-reusable-spinner>
+    </template>
+</template>
