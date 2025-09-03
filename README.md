@@ -26,7 +26,5 @@ El componente está preparado para ser reutilizable y escalable en diferentes in
   - Notificaciones con `ShowToastEvent`.
 - **Normalización de datos** para soportar variaciones en mayúsculas/minúsculas en respuestas del backend.
 
----
-
 ## 📂 Estructura de archivos
 
